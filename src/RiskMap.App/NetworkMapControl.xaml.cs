@@ -73,7 +73,13 @@ public partial class NetworkMapControl : UserControl
         for (var i = 0; i < hosts.Count; i++)
         {
             var host = hosts[i];
-            var label = host.IpAddress + (host.Os.Name != null ? "\n" + host.Os.Name : "");
+
+            // Étiquette : IP, puis le nom (ou à défaut le fabricant), puis le système.
+            var name = !string.IsNullOrEmpty(host.Hostname) ? host.Hostname : host.Vendor;
+            var label = host.IpAddress
+                + (!string.IsNullOrEmpty(name) ? "\n" + name : "")
+                + (host.Os.Name != null ? "\n" + host.Os.Name : "");
+
             DrawNode(positions[i], NodeSize, RiskDisplay.BrushFor(host.Risk?.Level), host.Risk?.Score.ToString() ?? "?", label, host);
         }
     }
@@ -106,9 +112,31 @@ public partial class NetworkMapControl : UserControl
         if (host != null)
         {
             circle.Cursor = Cursors.Hand;
-            circle.ToolTip = $"{host.IpAddress} — risque {RiskDisplay.TextFor(host.Risk?.Level).ToLower()}";
+            circle.ToolTip = BuildTooltip(host);
             circle.MouseLeftButtonUp += (_, _) => HostSelected?.Invoke(this, host);
         }
+    }
+
+    /// <summary>Texte affiché quand la souris passe sur une machine.</summary>
+    private static string BuildTooltip(Host host)
+    {
+        var lines = new List<string> { host.IpAddress };
+
+        if (!string.IsNullOrEmpty(host.Hostname))
+            lines.Add("Nom : " + host.Hostname);
+
+        if (!string.IsNullOrEmpty(host.MacAddress))
+            lines.Add("MAC : " + host.MacAddress + (!string.IsNullOrEmpty(host.Vendor) ? " (" + host.Vendor + ")" : ""));
+
+        if (host.Os.Name != null)
+            lines.Add("Système : " + host.Os.Name);
+
+        lines.Add("Ports ouverts : " + host.Services.Count);
+
+        lines.Add("Risque : " + RiskDisplay.TextFor(host.Risk?.Level).ToLower()
+            + (host.Risk != null ? $" (score {host.Risk.Score})" : ""));
+
+        return string.Join("\n", lines);
     }
 
     private void Place(UIElement element, double left, double top)
