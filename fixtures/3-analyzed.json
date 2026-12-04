@@ -18,6 +18,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -28,6 +30,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -38,6 +42,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         }
       ],
@@ -51,17 +57,33 @@
         ]
       },
       "risk": {
-        "score": 25,
-        "level": "Medium",
+        "score": 50,
+        "level": "High",
         "factors": [
+          {
+            "source": "port",
+            "points": 10,
+            "reason": "Port 135 (MSRPC) : service Windows souvent attaqué"
+          },
+          {
+            "source": "port",
+            "points": 15,
+            "reason": "Port 139 (NetBIOS) : partage de fichiers Windows ancien"
+          },
           {
             "source": "port",
             "points": 25,
             "reason": "Port 445 (SMB) : faille connue (ex. WannaCry)"
+          },
+          {
+            "source": "unknown",
+            "points": 0,
+            "reason": "CVE non vérifiables, risque réel inconnu (pas forcément faible) : port 135 (msrpc, version non déterminée), port 139 (netbios-ssn, version non déterminée), port 445 (smb, version non déterminée)"
           }
         ]
       },
-      "aiSummary": "Poste Windows avec le partage de fichiers (SMB, port 445) exposé. Aucune version n'a pu être lue, donc aucune CVE n'a été recherchée : le risque réel est inconnu. Priorité : vérifier que les mises à jour Windows sont appliquées (MS17-010, faille utilisée par WannaCry) et limiter l'accès au port 445 par le pare-feu."
+      "aiSummary": "Poste Windows avec le partage de fichiers exposé (SMB sur le port 445, NetBIOS sur le port 139). Aucune version n'a pu être lue, donc aucune CVE n'a été recherchée : le risque réel est inconnu. Priorité : vérifier que les mises à jour Windows sont appliquées (MS17-010, faille utilisée par WannaCry) et limiter l'accès au port 445 par le pare-feu.",
+      "aiSummarySource": "Exemple rédigé à la main (données de démonstration)"
     },
     {
       "ipAddress": "192.168.56.101",
@@ -78,11 +100,15 @@
           "versionState": "Identified",
           "product": "vsftpd",
           "version": "2.3.4",
+          "cveLookup": "Done",
+          "cpes": [],
           "vulnerabilities": [
             {
               "cveId": "CVE-2011-2523",
               "cvssScore": 9.8,
               "severity": "CRITICAL",
+              "cvssVersion": null,
+              "knownExploited": false,
               "description": "Porte dérobée ajoutée à l'archive de vsftpd 2.3.4 : un nom d'utilisateur contenant « :) » ouvre un shell sur le port 6200.",
               "published": null,
               "url": "https://nvd.nist.gov/vuln/detail/CVE-2011-2523"
@@ -97,11 +123,15 @@
           "versionState": "Identified",
           "product": "OpenSSH",
           "version": "4.7p1",
+          "cveLookup": "Done",
+          "cpes": [],
           "vulnerabilities": [
             {
               "cveId": "CVE-2010-4478",
               "cvssScore": 7.5,
               "severity": "HIGH",
+              "cvssVersion": null,
+              "knownExploited": false,
               "description": "L'implémentation J-PAKE d'OpenSSH avant 5.7 ne vérifie pas certains paramètres, ce qui peut permettre de contourner l'authentification.",
               "published": null,
               "url": "https://nvd.nist.gov/vuln/detail/CVE-2010-4478"
@@ -116,6 +146,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -126,11 +158,15 @@
           "versionState": "Identified",
           "product": "Apache httpd",
           "version": "2.2.8",
+          "cveLookup": "Done",
+          "cpes": [],
           "vulnerabilities": [
             {
               "cveId": "CVE-2011-3192",
               "cvssScore": 7.8,
               "severity": "HIGH",
+              "cvssVersion": null,
+              "knownExploited": false,
               "description": "« Apache Killer » : un en-tête Range forgé épuise la mémoire du serveur (déni de service).",
               "published": null,
               "url": "https://nvd.nist.gov/vuln/detail/CVE-2011-3192"
@@ -145,6 +181,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -155,6 +193,8 @@
           "versionState": "Identified",
           "product": "MySQL",
           "version": "5.0.51a",
+          "cveLookup": "Done",
+          "cpes": [],
           "vulnerabilities": []
         }
       ],
@@ -216,10 +256,16 @@
             "source": "cve",
             "points": 25,
             "reason": "CVE-2011-3192 (élevée) sur Apache httpd 2.2.8"
+          },
+          {
+            "source": "unknown",
+            "points": 0,
+            "reason": "CVE non vérifiables, risque réel inconnu (pas forcément faible) : port 23 (telnet, version non déterminée), port 445 (smb, version non déterminée)"
           }
         ]
       },
-      "aiSummary": "Machine Linux (Ubuntu) très exposée : six services ouverts, dont plusieurs non chiffrés (FTP, Telnet, HTTP). Le plus urgent est le serveur FTP vsftpd 2.3.4, touché par CVE-2011-2523 (porte dérobée, gravité critique) : désactiver ce service ou installer une version saine. Ensuite : fermer Telnet au profit de SSH, mettre à jour OpenSSH 4.7p1 et Apache 2.2.8, et ne plus exposer MySQL (port 3306) sur le réseau."
+      "aiSummary": "Machine Linux (Ubuntu) très exposée : six services ouverts, dont plusieurs non chiffrés (FTP, Telnet, HTTP). Le plus urgent est le serveur FTP vsftpd 2.3.4, touché par CVE-2011-2523 (porte dérobée, gravité critique) : désactiver ce service ou installer une version saine. Ensuite : fermer Telnet au profit de SSH, mettre à jour OpenSSH 4.7p1 et Apache 2.2.8, et ne plus exposer MySQL (port 3306) sur le réseau.",
+      "aiSummarySource": "Exemple rédigé à la main (données de démonstration)"
     },
     {
       "ipAddress": "192.168.56.102",
@@ -236,11 +282,15 @@
           "versionState": "Identified",
           "product": "OpenSSH",
           "version": "8.9p1",
+          "cveLookup": "Done",
+          "cpes": [],
           "vulnerabilities": [
             {
               "cveId": "CVE-2024-6387",
               "cvssScore": 8.1,
               "severity": "HIGH",
+              "cvssVersion": null,
+              "knownExploited": false,
               "description": "« regreSSHion » : condition de concurrence dans le gestionnaire de signaux de sshd, pouvant permettre une exécution de code à distance sans authentification.",
               "published": null,
               "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-6387"
@@ -255,6 +305,8 @@
           "versionState": "Hidden",
           "product": "nginx",
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -265,6 +317,8 @@
           "versionState": "Hidden",
           "product": "nginx",
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         }
       ],
@@ -300,10 +354,16 @@
             "source": "cve",
             "points": 25,
             "reason": "CVE-2024-6387 (élevée) sur OpenSSH 8.9p1"
+          },
+          {
+            "source": "unknown",
+            "points": 0,
+            "reason": "CVE non vérifiables, risque réel inconnu (pas forcément faible) : port 80 (nginx, version masquée), port 443 (nginx, version masquée)"
           }
         ]
       },
-      "aiSummary": "Serveur web Linux (Ubuntu) plutôt bien configuré : nginx masque sa version, ce qui est une bonne pratique, mais ne prouve pas qu'il est à jour. OpenSSH 8.9p1 est potentiellement concerné par CVE-2024-6387 (regreSSHion). Attention, Ubuntu corrige souvent une faille sans changer le numéro de version : le suffixe « 3ubuntu0.10 » peut déjà inclure le correctif. À vérifier sur le serveur avec « apt list --installed openssh-server »."
+      "aiSummary": "Serveur web Linux (Ubuntu) plutôt bien configuré : nginx masque sa version, ce qui est une bonne pratique, mais ne prouve pas qu'il est à jour. OpenSSH 8.9p1 est potentiellement concerné par CVE-2024-6387 (regreSSHion). Attention, Ubuntu corrige souvent une faille sans changer le numéro de version : le suffixe « 3ubuntu0.10 » peut déjà inclure le correctif. À vérifier sur le serveur avec « apt list --installed openssh-server ».",
+      "aiSummarySource": "Exemple rédigé à la main (données de démonstration)"
     },
     {
       "ipAddress": "192.168.56.103",
@@ -320,6 +380,8 @@
           "versionState": "Hidden",
           "product": "HP HTTP Server",
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -330,6 +392,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -340,6 +404,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         }
       ],
@@ -361,10 +427,19 @@
             "source": "port",
             "points": 5,
             "reason": "Port 80 (HTTP) : trafic web non chiffré"
+          },
+          {
+            "source": "unknown",
+            "points": 0,
+            "reason": "CVE non vérifiables, risque réel inconnu (pas forcément faible) : port 80 (HP HTTP Server, version masquée), port 631 (ipp, version non déterminée), port 9100 (jetdirect, version non déterminée)"
           }
         ]
       },
-      "aiSummary": "Imprimante HP. Aucun service à risque connu, mais l'interface web (port 80) n'est pas chiffrée et les imprimantes sont rarement mises à jour : vérifier le firmware et changer le mot de passe administrateur par défaut."
+      "aiSummary": "Imprimante HP. Aucun service à risque connu, mais l'interface web (port 80) n'est pas chiffrée et les imprimantes sont rarement mises à jour : vérifier le firmware et changer le mot de passe administrateur par défaut.",
+      "aiSummarySource": "Exemple rédigé à la main (données de démonstration)"
     }
-  ]
+  ],
+  "aiSummary": "Quatre machines actives sur le réseau du laboratoire : une en risque critique, deux en risque élevé ou moyen, une faible. La machine 192.168.56.101 (Metasploitable) concentre l'essentiel du risque : serveur FTP vsftpd 2.3.4 potentiellement touché par CVE-2011-2523 (porte dérobée, critique), Telnet ouvert et plusieurs logiciels anciens. Le serveur web 192.168.56.102 masque la version de nginx (bonne pratique, mais risque inconnu) et son OpenSSH 8.9p1 est potentiellement concerné par CVE-2024-6387.\n\nPriorités pour le réseau :\n1. 192.168.56.101 : désactiver vsftpd 2.3.4 ou installer une version saine (CVE-2011-2523).\n2. 192.168.56.101 : fermer Telnet (port 23) au profit de SSH, et ne plus exposer MySQL (port 3306).\n3. 192.168.56.1 : appliquer les mises à jour Windows (MS17-010) et filtrer les ports 139 et 445.\n4. 192.168.56.102 : vérifier que le paquet openssh-server est à jour (correctif de CVE-2024-6387).\n5. 192.168.56.103 : mettre à jour le firmware de l'imprimante et changer le mot de passe administrateur.",
+  "aiSummarySource": "Exemple rédigé à la main (données de démonstration)",
+  "aiDataSentOutside": false
 }
