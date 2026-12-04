@@ -40,6 +40,16 @@ public static class ScanTarget
         }
         return true;
     }
+
+    /// <summary>Réseau d'une adresse : (192.168.56.12, 24) → « 192.168.56.0/24 ».</summary>
+    public static string NetworkOf(IPAddress address, int prefix)
+    {
+        var b = address.GetAddressBytes();
+        uint value = ((uint)b[0] << 24) | ((uint)b[1] << 16) | ((uint)b[2] << 8) | b[3];
+        uint mask = prefix == 0 ? 0 : uint.MaxValue << (32 - prefix);
+        uint network = value & mask;
+        return $"{network >> 24}.{(network >> 16) & 255}.{(network >> 8) & 255}.{network & 255}/{prefix}";
+    }
 }
 
 /// <summary>Trie les adresses IP dans l'ordre numérique (192.168.56.2 avant 192.168.56.10).</summary>

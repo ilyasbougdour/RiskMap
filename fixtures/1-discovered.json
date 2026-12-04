@@ -17,7 +17,8 @@
         "clues": []
       },
       "risk": null,
-      "aiSummary": null
+      "aiSummary": null,
+      "aiSummarySource": null
     },
     {
       "ipAddress": "192.168.56.101",
@@ -33,7 +34,8 @@
         "clues": []
       },
       "risk": null,
-      "aiSummary": null
+      "aiSummary": null,
+      "aiSummarySource": null
     },
     {
       "ipAddress": "192.168.56.102",
@@ -49,7 +51,8 @@
         "clues": []
       },
       "risk": null,
-      "aiSummary": null
+      "aiSummary": null,
+      "aiSummarySource": null
     },
     {
       "ipAddress": "192.168.56.103",
@@ -65,7 +68,11 @@
         "clues": []
       },
       "risk": null,
-      "aiSummary": null
+      "aiSummary": null,
+      "aiSummarySource": null
     }
-  ]
+  ],
+  "aiSummary": null,
+  "aiSummarySource": null,
+  "aiDataSentOutside": false
 }

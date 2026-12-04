@@ -1,42 +1,51 @@
 // Règles de risque — responsable : Aida.
-/// Modifiable sans toucher au code : le programme relit ce fichier à chaque lancement.
+// Modifiable sans toucher au code : le programme relit ce fichier à chaque lancement.
+//   points : ajoutés au score de la machine si le port est ouvert
+//   reason : pourquoi (affiché dans le détail du score)
+//   advice : correctif conseillé (repris dans la synthèse)
 {
   "portRules": [
-    { "port": 21,   "label": "FTP",        "points": 20, "reason": "transfert non chiffré" },
-    { "port": 22,   "label": "SSH",        "points": 0,  "reason": "protocole sécurisé" },
-    { "port": 23,   "label": "Telnet",     "points": 30, "reason": "mots de passe envoyés en clair" },
-    { "port": 25,   "label": "SMTP",       "points": 5,  "reason": "serveur de messagerie exposé" },
-    { "port": 53,   "label": "DNS",        "points": 0,  "reason": "service courant" },
-    { "port": 80,   "label": "HTTP",       "points": 5,  "reason": "trafic web non chiffré" },
-    { "port": 110,  "label": "POP3",       "points": 10, "reason": "courrier non chiffré" },
-    { "port": 111,  "label": "RPCbind",    "points": 10, "reason": "service d'annuaire RPC exposé" },
-    { "port": 135,  "label": "MSRPC",      "points": 10, "reason": "service Windows souvent attaqué" },
-    { "port": 139,  "label": "NetBIOS",    "points": 15, "reason": "partage de fichiers Windows ancien" },
-    { "port": 143,  "label": "IMAP",       "points": 5,  "reason": "courrier non chiffré" },
-    { "port": 443,  "label": "HTTPS",      "points": 0,  "reason": "trafic chiffré" },
-    { "port": 445,  "label": "SMB",        "points": 25, "reason": "faille connue (ex. WannaCry)" },
-    { "port": 512,  "label": "rexec",      "points": 30, "reason": "exécution à distance non chiffrée" },
-    { "port": 513,  "label": "rlogin",     "points": 30, "reason": "connexion à distance non chiffrée" },
-    { "port": 514,  "label": "rsh",        "points": 30, "reason": "shell à distance non chiffré" },
-    { "port": 1099, "label": "Java RMI",   "points": 25, "reason": "exécution de code à distance possible" },
-    { "port": 1524, "label": "Ingreslock", "points": 40, "reason": "porte dérobée connue" },
-    { "port": 2049, "label": "NFS",        "points": 15, "reason": "partage de fichiers réseau" },
-    { "port": 3306, "label": "MySQL",      "points": 15, "reason": "base de données exposée sur le réseau" },
-    { "port": 3389, "label": "RDP",        "points": 15, "reason": "bureau à distance exposé" },
-    { "port": 3632, "label": "distccd",    "points": 25, "reason": "exécution de commandes à distance" },
-    { "port": 5432, "label": "PostgreSQL", "points": 15, "reason": "base de données exposée sur le réseau" },
-    { "port": 5900, "label": "VNC",        "points": 20, "reason": "bureau à distance faiblement protégé" },
-    { "port": 6000, "label": "X11",        "points": 15, "reason": "affichage graphique à distance" },
-    { "port": 6667, "label": "IRC",        "points": 15, "reason": "service de discussion souvent détourné" },
-    { "port": 8009, "label": "AJP",        "points": 15, "reason": "connecteur Tomcat exposé" },
-    { "port": 8080, "label": "HTTP-alt",   "points": 5,  "reason": "web non chiffré sur port alternatif" }
+    { "port": 21,    "label": "FTP",           "points": 20, "reason": "transfert non chiffré",                       "advice": "remplacer par SFTP (via SSH) ou FTPS et désactiver l'accès anonyme" },
+    { "port": 22,    "label": "SSH",           "points": 0,  "reason": "protocole sécurisé",                          "advice": "interdire la connexion root et préférer les clés aux mots de passe" },
+    { "port": 23,    "label": "Telnet",        "points": 30, "reason": "mots de passe envoyés en clair",              "advice": "désactiver Telnet et utiliser SSH" },
+    { "port": 25,    "label": "SMTP",          "points": 5,  "reason": "serveur de messagerie exposé",                "advice": "n'exposer la messagerie que si nécessaire, avec STARTTLS et authentification" },
+    { "port": 53,    "label": "DNS",           "points": 0,  "reason": "service courant",                             "advice": "refuser la récursion depuis l'extérieur et masquer la version" },
+    { "port": 80,    "label": "HTTP",          "points": 5,  "reason": "trafic web non chiffré",                      "advice": "rediriger vers HTTPS" },
+    { "port": 110,   "label": "POP3",          "points": 10, "reason": "courrier non chiffré",                        "advice": "utiliser POP3S (port 995)" },
+    { "port": 111,   "label": "RPCbind",       "points": 10, "reason": "service d'annuaire RPC exposé",               "advice": "filtrer le port 111 par le pare-feu" },
+    { "port": 135,   "label": "MSRPC",         "points": 10, "reason": "service Windows souvent attaqué",             "advice": "filtrer le port 135 par le pare-feu" },
+    { "port": 139,   "label": "NetBIOS",       "points": 15, "reason": "partage de fichiers Windows ancien",          "advice": "désactiver NetBIOS sur TCP/IP ou filtrer le port" },
+    { "port": 143,   "label": "IMAP",          "points": 5,  "reason": "courrier non chiffré",                        "advice": "utiliser IMAPS (port 993)" },
+    { "port": 443,   "label": "HTTPS",         "points": 0,  "reason": "trafic chiffré",                              "advice": "garder TLS et le certificat à jour" },
+    { "port": 445,   "label": "SMB",           "points": 25, "reason": "faille connue (ex. WannaCry)",                "advice": "appliquer les mises à jour (sous Windows : MS17-010), désactiver SMBv1 et limiter l'accès par le pare-feu" },
+    { "port": 512,   "label": "rexec",         "points": 30, "reason": "exécution à distance non chiffrée",           "advice": "désactiver rexec (remplacé par SSH)" },
+    { "port": 513,   "label": "rlogin",        "points": 30, "reason": "connexion à distance non chiffrée",           "advice": "désactiver rlogin (remplacé par SSH)" },
+    { "port": 514,   "label": "rsh",           "points": 30, "reason": "shell à distance non chiffré",                "advice": "désactiver rsh (remplacé par SSH)" },
+    { "port": 1099,  "label": "Java RMI",      "points": 25, "reason": "exécution de code à distance possible",       "advice": "ne pas exposer le registre RMI, filtrer le port" },
+    { "port": 1433,  "label": "MS SQL",        "points": 15, "reason": "base de données exposée sur le réseau",       "advice": "filtrer le port et n'autoriser que les serveurs d'application" },
+    { "port": 1524,  "label": "Ingreslock",    "points": 50, "reason": "porte dérobée connue (shell administrateur sans mot de passe)", "advice": "arrêter le service, isoler la machine et vérifier qu'elle n'est pas compromise" },
+    { "port": 2049,  "label": "NFS",           "points": 15, "reason": "partage de fichiers réseau",                  "advice": "restreindre les partages NFS aux machines autorisées" },
+    { "port": 2121,  "label": "FTP",           "points": 20, "reason": "transfert non chiffré (port alternatif)",     "advice": "remplacer par SFTP (via SSH) ou FTPS" },
+    { "port": 3306,  "label": "MySQL",         "points": 15, "reason": "base de données exposée sur le réseau",       "advice": "n'écouter que sur localhost (bind-address) ou filtrer le port" },
+    { "port": 3389,  "label": "RDP",           "points": 15, "reason": "bureau à distance exposé",                    "advice": "n'y accéder que par VPN, activer NLA et appliquer les mises à jour" },
+    { "port": 3632,  "label": "distccd",       "points": 25, "reason": "exécution de commandes à distance",           "advice": "désactiver distcc ou le limiter aux machines autorisées" },
+    { "port": 5432,  "label": "PostgreSQL",    "points": 15, "reason": "base de données exposée sur le réseau",       "advice": "n'écouter que sur localhost ou filtrer le port" },
+    { "port": 5900,  "label": "VNC",           "points": 20, "reason": "bureau à distance faiblement protégé",        "advice": "mot de passe fort et accès par tunnel SSH ou VPN" },
+    { "port": 5985,  "label": "WinRM",         "points": 10, "reason": "administration Windows à distance",           "advice": "limiter WinRM aux postes d'administration" },
+    { "port": 6000,  "label": "X11",           "points": 15, "reason": "affichage graphique à distance",              "advice": "désactiver l'écoute TCP du serveur X" },
+    { "port": 6379,  "label": "Redis",         "points": 25, "reason": "base souvent sans mot de passe",              "advice": "activer l'authentification et n'écouter que sur localhost" },
+    { "port": 6667,  "label": "IRC",           "points": 15, "reason": "service de discussion souvent détourné",      "advice": "arrêter le service s'il n'est pas utilisé" },
+    { "port": 8009,  "label": "AJP",           "points": 15, "reason": "connecteur Tomcat exposé",                    "advice": "désactiver le connecteur AJP ou le limiter à localhost (faille Ghostcat)" },
+    { "port": 8080,  "label": "HTTP-alt",      "points": 5,  "reason": "web non chiffré sur port alternatif",         "advice": "passer en HTTPS ou filtrer le port" },
+    { "port": 8180,  "label": "HTTP-alt",      "points": 5,  "reason": "web non chiffré sur port alternatif",         "advice": "passer en HTTPS ou filtrer le port" },
+    { "port": 9200,  "label": "Elasticsearch", "points": 20, "reason": "données souvent accessibles sans compte",     "advice": "activer l'authentification et filtrer le port" },
+    { "port": 11211, "label": "Memcached",     "points": 15, "reason": "cache sans authentification",                 "advice": "n'écouter que sur localhost" },
+    { "port": 27017, "label": "MongoDB",       "points": 20, "reason": "base souvent sans authentification",          "advice": "activer l'authentification et filtrer le port" }
   ],
 
-  // Points ajoutés par CVE selon sa gravité (valeurs de départ, à ajuster pendant les tests).
+  // Points ajoutés selon la gravité CVSS de la CVE la plus grave de chaque service (valeurs du cahier des charges).
   "cvePoints": { "critical": 40, "high": 25, "medium": 10, "low": 0 },
 
   // Score minimum pour chaque niveau. En dessous de « medium » : risque faible.
   "levels": { "medium": 20, "high": 40, "critical": 70 }
 }
-
-

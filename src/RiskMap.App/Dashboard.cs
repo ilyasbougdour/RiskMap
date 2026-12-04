@@ -17,6 +17,9 @@ public class DashboardSummary
     public int CveCount { get; init; }
     public int CriticalCveCount { get; init; }
 
+    /// <summary>CVE inscrites au catalogue CISA des vulnérabilités activement exploitées.</summary>
+    public int ExploitedCveCount { get; init; }
+
     /// <summary>Une tuile par niveau de risque (Critique, Élevé, Moyen, Faible, Non analysé).</summary>
     public List<LevelTile> Levels { get; init; } = new();
 
@@ -28,6 +31,14 @@ public class DashboardSummary
 
     /// <summary>Versions masquées et non déterminées : le risque réel peut être plus élevé qu'affiché.</summary>
     public int UnknownVersionCount { get; init; }
+
+    /// <summary>Synthèse globale du réseau (IA ou automatique) et qui l'a rédigée.</summary>
+    public string? Summary { get; init; }
+    public string? SummarySource { get; init; }
+    public bool HasSummary => !string.IsNullOrWhiteSpace(Summary);
+
+    /// <summary>Vrai si l'inventaire a été envoyé à une IA en ligne : affiché en évidence.</summary>
+    public bool DataSentOutside { get; init; }
 
     public static DashboardSummary From(ScanResult result)
     {
@@ -52,6 +63,7 @@ public class DashboardSummary
             OpenPortCount = services.Count,
             CveCount = cves.Select(v => v.CveId).Distinct().Count(),
             CriticalCveCount = cves.Where(v => v.Severity == "CRITICAL").Select(v => v.CveId).Distinct().Count(),
+            ExploitedCveCount = cves.Where(v => v.KnownExploited).Select(v => v.CveId).Distinct().Count(),
             Levels = levels,
             TopHosts = result.Hosts
                 .Where(h => h.Risk != null)
@@ -65,6 +77,9 @@ public class DashboardSummary
                 .Take(6)
                 .ToList(),
             UnknownVersionCount = services.Count(s => s.VersionState != InfoState.Identified),
+            Summary = result.AiSummary,
+            SummarySource = result.AiSummarySource,
+            DataSentOutside = result.AiDataSentOutside,
         };
     }
 }
@@ -72,3 +87,6 @@ public class DashboardSummary
 public record LevelTile(string Label, int Count, Brush Color);
 
 public record PortCount(string Label, int Count);
+
+/// <summary>Une ligne du tableau des CVE d'une machine (toutes ses CVE, avec le logiciel concerné).</summary>
+public record CveRow(string CveId, double? CvssScore, string? Severity, bool KnownExploited, string Software, string? Description, Uri Url);

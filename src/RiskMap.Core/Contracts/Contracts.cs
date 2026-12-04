@@ -41,3 +41,13 @@ public interface IHostAnalyzer
     /// </summary>
     Task AnalyzeAsync(Host host, CancellationToken ct);
 }
+
+/// <summary>
+/// Module Analyse (facultatif) : synthèse globale du réseau, une fois toutes les machines analysées.
+/// Le pipeline l'appelle seulement si l'analyseur l'implémente.
+/// </summary>
+public interface INetworkAnalyzer
+{
+    /// <summary>Remplit result.AiSummary, result.AiSummarySource et result.AiDataSentOutside.</summary>
+    Task AnalyzeNetworkAsync(ScanResult result, CancellationToken ct);
+}

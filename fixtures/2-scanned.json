@@ -18,6 +18,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -28,6 +30,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -38,6 +42,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         }
       ],
@@ -51,7 +57,8 @@
         ]
       },
       "risk": null,
-      "aiSummary": null
+      "aiSummary": null,
+      "aiSummarySource": null
     },
     {
       "ipAddress": "192.168.56.101",
@@ -68,6 +75,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -78,6 +87,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -88,6 +99,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -98,6 +111,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -108,6 +123,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -118,6 +135,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         }
       ],
@@ -132,7 +151,8 @@
         ]
       },
       "risk": null,
-      "aiSummary": null
+      "aiSummary": null,
+      "aiSummarySource": null
     },
     {
       "ipAddress": "192.168.56.102",
@@ -149,6 +169,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -159,6 +181,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -169,6 +193,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         }
       ],
@@ -182,7 +208,8 @@
         ]
       },
       "risk": null,
-      "aiSummary": null
+      "aiSummary": null,
+      "aiSummarySource": null
     },
     {
       "ipAddress": "192.168.56.103",
@@ -199,6 +226,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -209,6 +238,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         },
         {
@@ -219,6 +250,8 @@
           "versionState": "Undetermined",
           "product": null,
           "version": null,
+          "cveLookup": "NotSearched",
+          "cpes": [],
           "vulnerabilities": []
         }
       ],
@@ -233,7 +266,11 @@
         ]
       },
       "risk": null,
-      "aiSummary": null
+      "aiSummary": null,
+      "aiSummarySource": null
     }
-  ]
+  ],
+  "aiSummary": null,
+  "aiSummarySource": null,
+  "aiDataSentOutside": false
 }

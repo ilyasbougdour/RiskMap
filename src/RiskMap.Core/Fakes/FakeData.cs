@@ -15,6 +15,9 @@ public static class FakeData
 {
     public const string Target = "192.168.56.0/24";
 
+    /// <summary>Les synthèses de l'exemple sont écrites à la main : on le dit, pour ne pas les confondre avec une vraie IA.</summary>
+    public const string SummarySource = "Exemple rédigé à la main (données de démonstration)";
+
     /// <summary>Étape 1 : ce que la découverte renvoie (IP, TTL, MAC).</summary>
     public static List<Host> Discovered()
     {
@@ -25,6 +28,7 @@ public static class FakeData
             h.Os = new();
             h.Risk = null;
             h.AiSummary = null;
+            h.AiSummarySource = null;
         }
         return hosts;
     }
@@ -37,11 +41,13 @@ public static class FakeData
         {
             h.Risk = null;
             h.AiSummary = null;
+            h.AiSummarySource = null;
             foreach (var s in h.Services)
             {
                 s.VersionState = InfoState.Undetermined;
                 s.Product = null;
                 s.Version = null;
+                s.CveLookup = CveLookupState.NotSearched;
                 s.Vulnerabilities = new();
             }
         }
@@ -56,6 +62,18 @@ public static class FakeData
         Target = Target,
         StartedAt = new DateTime(2026, 11, 18, 14, 0, 0),
         FinishedAt = new DateTime(2026, 11, 18, 14, 2, 30),
+        AiSummarySource = SummarySource,
+        AiSummary =
+            "Quatre machines actives sur le réseau du laboratoire : une en risque critique, deux en risque élevé ou moyen, une faible. " +
+            "La machine 192.168.56.101 (Metasploitable) concentre l'essentiel du risque : serveur FTP vsftpd 2.3.4 potentiellement touché " +
+            "par CVE-2011-2523 (porte dérobée, critique), Telnet ouvert et plusieurs logiciels anciens. Le serveur web 192.168.56.102 masque " +
+            "la version de nginx (bonne pratique, mais risque inconnu) et son OpenSSH 8.9p1 est potentiellement concerné par CVE-2024-6387.\n\n" +
+            "Priorités pour le réseau :\n" +
+            "1. 192.168.56.101 : désactiver vsftpd 2.3.4 ou installer une version saine (CVE-2011-2523).\n" +
+            "2. 192.168.56.101 : fermer Telnet (port 23) au profit de SSH, et ne plus exposer MySQL (port 3306).\n" +
+            "3. 192.168.56.1 : appliquer les mises à jour Windows (MS17-010) et filtrer les ports 139 et 445.\n" +
+            "4. 192.168.56.102 : vérifier que le paquet openssh-server est à jour (correctif de CVE-2024-6387).\n" +
+            "5. 192.168.56.103 : mettre à jour le firmware de l'imprimante et changer le mot de passe administrateur.",
         Hosts =
         {
             // --- Poste Windows ----------------------------------------------------------
@@ -78,11 +96,18 @@ public static class FakeData
                 },
                 Risk = new RiskAssessment
                 {
-                    Score = 25, Level = RiskLevel.Medium,
-                    Factors = { new RiskFactor { Source = "port", Points = 25, Reason = "Port 445 (SMB) : faille connue (ex. WannaCry)" } },
+                    Score = 50, Level = RiskLevel.High,
+                    Factors =
+                    {
+                        new RiskFactor { Source = "port", Points = 10, Reason = "Port 135 (MSRPC) : service Windows souvent attaqué" },
+                        new RiskFactor { Source = "port", Points = 15, Reason = "Port 139 (NetBIOS) : partage de fichiers Windows ancien" },
+                        new RiskFactor { Source = "port", Points = 25, Reason = "Port 445 (SMB) : faille connue (ex. WannaCry)" },
+                        new RiskFactor { Source = "unknown", Points = 0, Reason = "CVE non vérifiables, risque réel inconnu (pas forcément faible) : port 135 (msrpc, version non déterminée), port 139 (netbios-ssn, version non déterminée), port 445 (smb, version non déterminée)" },
+                    },
                 },
+                AiSummarySource = SummarySource,
                 AiSummary =
-                    "Poste Windows avec le partage de fichiers (SMB, port 445) exposé. Aucune version n'a pu être lue, " +
+                    "Poste Windows avec le partage de fichiers exposé (SMB sur le port 445, NetBIOS sur le port 139). Aucune version n'a pu être lue, " +
                     "donc aucune CVE n'a été recherchée : le risque réel est inconnu. Priorité : vérifier que les mises à jour " +
                     "Windows sont appliquées (MS17-010, faille utilisée par WannaCry) et limiter l'accès au port 445 par le pare-feu.",
             },
@@ -100,7 +125,7 @@ public static class FakeData
                     new Service
                     {
                         Port = 21, Name = "ftp", RawBanner = "220 (vsFTPd 2.3.4)",
-                        VersionState = InfoState.Identified, Product = "vsftpd", Version = "2.3.4",
+                        VersionState = InfoState.Identified, Product = "vsftpd", Version = "2.3.4", CveLookup = CveLookupState.Done,
                         Vulnerabilities =
                         {
                             new Vulnerability
@@ -113,7 +138,7 @@ public static class FakeData
                     new Service
                     {
                         Port = 22, Name = "ssh", RawBanner = "SSH-2.0-OpenSSH_4.7p1 Debian-8ubuntu1",
-                        VersionState = InfoState.Identified, Product = "OpenSSH", Version = "4.7p1",
+                        VersionState = InfoState.Identified, Product = "OpenSSH", Version = "4.7p1", CveLookup = CveLookupState.Done,
                         Vulnerabilities =
                         {
                             new Vulnerability
@@ -127,7 +152,7 @@ public static class FakeData
                     new Service
                     {
                         Port = 80, Name = "http", RawBanner = "Apache/2.2.8 (Ubuntu) DAV/2",
-                        VersionState = InfoState.Identified, Product = "Apache httpd", Version = "2.2.8",
+                        VersionState = InfoState.Identified, Product = "Apache httpd", Version = "2.2.8", CveLookup = CveLookupState.Done,
                         Vulnerabilities =
                         {
                             new Vulnerability
@@ -141,7 +166,7 @@ public static class FakeData
                     new Service
                     {
                         Port = 3306, Name = "mysql", RawBanner = "5.0.51a-3ubuntu5",
-                        VersionState = InfoState.Identified, Product = "MySQL", Version = "5.0.51a",
+                        VersionState = InfoState.Identified, Product = "MySQL", Version = "5.0.51a", CveLookup = CveLookupState.Done,
                     },
                 },
                 Os = new OsGuess
@@ -163,8 +188,10 @@ public static class FakeData
                         new RiskFactor { Source = "cve", Points = 40, Reason = "CVE-2011-2523 (critique) sur vsftpd 2.3.4" },
                         new RiskFactor { Source = "cve", Points = 25, Reason = "CVE-2010-4478 (élevée) sur OpenSSH 4.7p1" },
                         new RiskFactor { Source = "cve", Points = 25, Reason = "CVE-2011-3192 (élevée) sur Apache httpd 2.2.8" },
+                        new RiskFactor { Source = "unknown", Points = 0, Reason = "CVE non vérifiables, risque réel inconnu (pas forcément faible) : port 23 (telnet, version non déterminée), port 445 (smb, version non déterminée)" },
                     },
                 },
+                AiSummarySource = SummarySource,
                 AiSummary =
                     "Machine Linux (Ubuntu) très exposée : six services ouverts, dont plusieurs non chiffrés (FTP, Telnet, HTTP). " +
                     "Le plus urgent est le serveur FTP vsftpd 2.3.4, touché par CVE-2011-2523 (porte dérobée, gravité critique) : " +
@@ -185,7 +212,7 @@ public static class FakeData
                     new Service
                     {
                         Port = 22, Name = "ssh", RawBanner = "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.10",
-                        VersionState = InfoState.Identified, Product = "OpenSSH", Version = "8.9p1",
+                        VersionState = InfoState.Identified, Product = "OpenSSH", Version = "8.9p1", CveLookup = CveLookupState.Done,
                         Vulnerabilities =
                         {
                             new Vulnerability
@@ -212,8 +239,10 @@ public static class FakeData
                         new RiskFactor { Source = "port", Points = 5, Reason = "Port 80 (HTTP) : trafic web non chiffré" },
                         new RiskFactor { Source = "port", Points = 0, Reason = "Port 443 (HTTPS) : trafic chiffré" },
                         new RiskFactor { Source = "cve", Points = 25, Reason = "CVE-2024-6387 (élevée) sur OpenSSH 8.9p1" },
+                        new RiskFactor { Source = "unknown", Points = 0, Reason = "CVE non vérifiables, risque réel inconnu (pas forcément faible) : port 80 (nginx, version masquée), port 443 (nginx, version masquée)" },
                     },
                 },
+                AiSummarySource = SummarySource,
                 AiSummary =
                     "Serveur web Linux (Ubuntu) plutôt bien configuré : nginx masque sa version, ce qui est une bonne pratique, " +
                     "mais ne prouve pas qu'il est à jour. OpenSSH 8.9p1 est potentiellement concerné par CVE-2024-6387 (regreSSHion). " +
@@ -242,8 +271,13 @@ public static class FakeData
                 Risk = new RiskAssessment
                 {
                     Score = 5, Level = RiskLevel.Low,
-                    Factors = { new RiskFactor { Source = "port", Points = 5, Reason = "Port 80 (HTTP) : trafic web non chiffré" } },
+                    Factors =
+                    {
+                        new RiskFactor { Source = "port", Points = 5, Reason = "Port 80 (HTTP) : trafic web non chiffré" },
+                        new RiskFactor { Source = "unknown", Points = 0, Reason = "CVE non vérifiables, risque réel inconnu (pas forcément faible) : port 80 (HP HTTP Server, version masquée), port 631 (ipp, version non déterminée), port 9100 (jetdirect, version non déterminée)" },
+                    },
                 },
+                AiSummarySource = SummarySource,
                 AiSummary =
                     "Imprimante HP. Aucun service à risque connu, mais l'interface web (port 80) n'est pas chiffrée et les imprimantes " +
                     "sont rarement mises à jour : vérifier le firmware et changer le mot de passe administrateur par défaut.",

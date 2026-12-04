@@ -20,7 +20,10 @@ public class Host
     /// <summary>Fabricant déduit de l'adresse MAC (ex. « Hewlett Packard »).</summary>
     public string? Vendor { get; set; }
 
-    /// <summary>TTL lu dans la réponse au ping. Environ 64 = Linux/macOS, 128 = Windows, 255 = équipement réseau.</summary>
+    /// <summary>
+    /// TTL lu dans la réponse au ping. Environ 64 = Linux/macOS, 128 = Windows, 255 = équipement réseau.
+    /// Null si la machine ne répond pas au ping (trouvée par ARP).
+    /// </summary>
     public int? Ttl { get; set; }
 
     // --- Scanner ------------------------------------------------------------
@@ -35,4 +38,7 @@ public class Host
 
     /// <summary>Synthèse rédigée par l'IA pour cette machine.</summary>
     public string? AiSummary { get; set; }
+
+    /// <summary>Qui a rédigé la synthèse, ex. « Local · llama3.2 » ou « API externe · gpt-4o-mini (api.openai.com) ».</summary>
+    public string? AiSummarySource { get; set; }
 }

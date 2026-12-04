@@ -29,5 +29,11 @@ public class Service
     /// <summary>Version identifiée (ex. « 8.9p1 »). Null si masquée ou non déterminée.</summary>
     public string? Version { get; set; }
 
+    /// <summary>Résultat de la recherche de CVE (faite, impossible, logiciel non répertorié...).</summary>
+    public CveLookupState CveLookup { get; set; } = CveLookupState.NotSearched;
+
+    /// <summary>Identifiant(s) CPE interrogé(s) dans la NVD, ex. « cpe:2.3:a:openbsd:openssh:8.9:p1:*:*:*:*:*:* ».</summary>
+    public List<string> Cpes { get; set; } = new();
+
     public List<Vulnerability> Vulnerabilities { get; set; } = new();
 }

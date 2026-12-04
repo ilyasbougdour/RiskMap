@@ -24,3 +24,22 @@ public enum RiskLevel
     High,
     Critical,
 }
+
+/// <summary>
+/// Résultat de la recherche de CVE pour un service.
+/// Permet de distinguer « aucune CVE connue » de « recherche impossible ».
+/// </summary>
+public enum CveLookupState
+{
+    /// <summary>Pas de recherche : la version est masquée ou non déterminée.</summary>
+    NotSearched,
+
+    /// <summary>Recherche faite (NVD ou cache) : la liste des CVE est fiable, même vide.</summary>
+    Done,
+
+    /// <summary>Logiciel et version connus, mais absents de notre table de correspondance avec la NVD.</summary>
+    NotListed,
+
+    /// <summary>La NVD n'a pas répondu et rien n'était en cache : on ne sait pas.</summary>
+    Failed,
+}
