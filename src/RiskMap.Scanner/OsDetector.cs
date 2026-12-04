@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using RiskMap.Core.Contracts;
 using RiskMap.Core.Models;
 
@@ -34,9 +35,23 @@ public class OsDetector : IOsDetector
     {
         ("hewlett", Printer, "HP"), ("epson", Printer, "Epson"), ("canon", Printer, "Canon"),
         ("brother", Printer, "Brother"), ("lexmark", Printer, "Lexmark"), ("xerox", Printer, "Xerox"),
+        ("kyocera", Printer, "Kyocera"), ("ricoh", Printer, "Ricoh"),
         ("cisco", Network, "Cisco"), ("netgear", Network, "Netgear"), ("tp-link", Network, "TP-Link"),
-        ("ubiquiti", Network, "Ubiquiti"), ("mikrotik", Network, "MikroTik"),
+        ("ubiquiti", Network, "Ubiquiti"), ("mikrotik", Network, "MikroTik"), ("juniper", Network, "Juniper"),
+        ("aruba", Network, "Aruba"), ("fortinet", Network, "Fortinet"), ("zyxel", Network, "Zyxel"),
+        ("raspberry", Linux, "Raspberry Pi"),
         ("apple", MacOs, "Apple"),
+    };
+
+    /// <summary>HP fabrique aussi des PC et des serveurs : sa carte réseau ne désigne une imprimante qu'avec un port d'impression ouvert.</summary>
+    private static readonly HashSet<int> PrintPorts = new() { 515, 631, 9100 };
+
+    /// <summary>Version précise du système, quand une bannière la donne (invite Telnet, session SMB...).</summary>
+    private static readonly (Regex Pattern, string Family, string? Distro)[] VersionDetails =
+    {
+        (new Regex(@"\bUbuntu (\d{1,2}\.\d{2}(?:\.\d+)?)\b", RegexOptions.IgnoreCase), Linux, "Ubuntu"),   // « Ubuntu 8.04 metasploitable login: »
+        (new Regex(@"\bDebian GNU/Linux (\d+(?:\.\d+)?)\b", RegexOptions.IgnoreCase), Linux, "Debian"),
+        (new Regex(@"\bWindows (Server \d{4}(?: R2)?|XP|Vista|7|8\.1|8|10|11)\b", RegexOptions.IgnoreCase), Windows, null), // session SMB
     };
 
     public void Detect(Host host)
@@ -98,6 +113,7 @@ public class OsDetector : IOsDetector
             foreach (var (keyword, family, vendorBrand) in VendorKeywords)
             {
                 if (!host.Vendor.Contains(keyword, StringComparison.OrdinalIgnoreCase)) continue;
+                if (keyword == "hewlett" && !ports.Overlaps(PrintPorts)) break;
                 Add(family, VendorWeight, $"fabricant MAC {host.Vendor}");
                 brand = vendorBrand;
                 break;
@@ -115,12 +131,28 @@ public class OsDetector : IOsDetector
         var (best, bestScore) = (ranked[0].Key, ranked[0].Value);
         var runnerUp = ranked.Count > 1 ? ranked[1].Value : 0;
 
+        // Version précise, si une bannière de la même famille la donne (ex. « Ubuntu 8.04 »).
+        string? version = null;
+        foreach (var banner in host.Services.Select(s => s.RawBanner).Where(b => !string.IsNullOrWhiteSpace(b)))
+        {
+            foreach (var (pattern, family, distro) in VersionDetails)
+            {
+                if (family != best || (distro != null && distro != linuxDistro)) continue;
+                var m = pattern.Match(banner!);
+                if (m.Success) { version = m.Groups[1].Value; break; }
+            }
+            if (version != null) break;
+        }
+
         host.Os = new OsGuess
         {
             State = InfoState.Identified,
             Name = best switch
             {
+                Linux when linuxDistro != null && version != null => $"Linux ({linuxDistro} {version})",
                 Linux when linuxDistro != null => $"Linux ({linuxDistro})",
+                Linux when brand != null => $"Linux ({brand})",
+                Windows when version != null => $"Windows ({version})",
                 Printer or Network when brand != null => $"{best} ({brand})",
                 _ => best,
             },
