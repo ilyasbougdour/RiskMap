@@ -5,3 +5,4 @@
 *.config  text eol=crlf
 *.xml     text eol=crlf
 *.md      text eol=lf
+*.csv     -text

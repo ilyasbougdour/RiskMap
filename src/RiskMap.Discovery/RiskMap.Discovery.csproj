@@ -10,4 +10,13 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Liste des fabricants de cartes réseau (registre OUI public de l'IEEE), copiée à côté de l'exécutable. -->
+    <None Include="data\oui.csv" Condition="Exists('data\oui.csv')" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="RiskMap.Tests" />
+  </ItemGroup>
+
 </Project>
