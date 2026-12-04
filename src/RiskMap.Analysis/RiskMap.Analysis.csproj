@@ -15,4 +15,8 @@
     <None Include="..\..\rules\port-rules.json" Link="rules\port-rules.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="RiskMap.Tests" />
+  </ItemGroup>
+
 </Project>
