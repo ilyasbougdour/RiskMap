@@ -7,6 +7,11 @@
         <local:RiskLevelToBrushConverter x:Key="LevelToBrush" />
         <local:RiskLevelToTextConverter x:Key="LevelToText" />
         <local:InfoStateToTextConverter x:Key="StateToText" />
+        <local:InfoStateToBrushConverter x:Key="StateToBrush" />
+        <local:SeverityToBrushConverter x:Key="SeverityToBrush" />
+        <local:SeverityToTextConverter x:Key="SeverityToText" />
+        <local:ServiceCvesConverter x:Key="ServiceCves" />
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
         <Style x:Key="SectionTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="15" />
@@ -29,6 +34,18 @@
         </Style>
         <Style x:Key="TileLabel" TargetType="TextBlock">
             <Setter Property="Foreground" Value="#546E7A" />
+        </Style>
+
+        <!-- Paramètres -->
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,4,10,4" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#607D8B" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,2,0,6" />
         </Style>
     </Application.Resources>
 </Application>
