@@ -34,7 +34,7 @@ public class FakeOsDetector : IOsDetector
     }
 }
 
-public class FakeHostAnalyzer : IHostAnalyzer
+public class FakeHostAnalyzer : IHostAnalyzer, INetworkAnalyzer
 {
     public async Task AnalyzeAsync(Host host, CancellationToken ct)
     {
@@ -49,9 +49,20 @@ public class FakeHostAnalyzer : IHostAnalyzer
             service.VersionState = s.VersionState;
             service.Product = s.Product;
             service.Version = s.Version;
+            service.CveLookup = s.CveLookup;
+            service.Cpes = s.Cpes;
             service.Vulnerabilities = s.Vulnerabilities;
         }
         host.Risk = sample.Risk;
         host.AiSummary = sample.AiSummary;
+        host.AiSummarySource = sample.AiSummarySource;
+    }
+
+    public Task AnalyzeNetworkAsync(ScanResult result, CancellationToken ct)
+    {
+        var sample = FakeData.Analyzed();
+        result.AiSummary = sample.AiSummary;
+        result.AiSummarySource = sample.AiSummarySource;
+        return Task.CompletedTask;
     }
 }

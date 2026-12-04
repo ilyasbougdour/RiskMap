@@ -11,4 +11,16 @@ public class ScanResult
     public DateTime? FinishedAt { get; set; }
 
     public List<Host> Hosts { get; set; } = new();
+
+    /// <summary>Synthèse globale du réseau rédigée par l'IA : ce qui a été trouvé et quoi corriger en premier.</summary>
+    public string? AiSummary { get; set; }
+
+    /// <summary>Qui a rédigé la synthèse globale (même format que Host.AiSummarySource).</summary>
+    public string? AiSummarySource { get; set; }
+
+    /// <summary>
+    /// Vrai si l'inventaire a été envoyé à un service d'IA en ligne.
+    /// Le rapport et l'interface l'affichent clairement.
+    /// </summary>
+    public bool AiDataSentOutside { get; set; }
 }
