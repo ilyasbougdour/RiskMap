@@ -36,7 +36,18 @@ numéro de version (paquets Debian ou Ubuntu par exemple).
 
 ## Démarrage rapide
 
-Prérequis : Windows 10 ou 11 et le [SDK .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) (ou plus récent).
+**Sans rien compiler** : le programme d'installation `RiskMap-Setup.exe` (Windows 10 ou 11, 64 bits) installe une
+version autonome de RiskMap, qui embarque .NET 8 : rien d'autre à installer, et aucun droit d'administrateur n'est
+nécessaire. Il se reconstruit avec [Inno Setup 6](https://jrsoftware.org/isinfo.php), depuis la racine du dépôt :
+
+```
+dotnet publish src/RiskMap.App/RiskMap.App.csproj -c Release -r win-x64 --self-contained true
+ISCC.exe installer\RiskMap.iss
+```
+
+Le résultat est `installer\Output\RiskMap-Setup.exe`.
+
+**Depuis le code source** : prérequis Windows 10 ou 11 et le [SDK .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) (ou plus récent).
 Visual Studio 2022 (charge « Développement .NET Desktop ») est facultatif.
 
 ```
@@ -220,6 +231,7 @@ RiskMap.sln
 rules/port-rules.json          Règles de risque (modifiables sans toucher au code)
 fixtures/                      Données d'exemple pour chaque étape (générées : RiskMap.Cli fixtures)
 docs/                          Captures, exemple de rapport, guide du laboratoire
+installer/RiskMap.iss          Script du programme d'installation (Inno Setup 6)
 src/
   RiskMap.Core/                Modèles, contrats, pipeline, paramètres, rapport HTML, données d'exemple
   RiskMap.Discovery/           Découverte (+ data/oui.csv : registre OUI de l'IEEE)
