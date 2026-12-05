@@ -484,3 +484,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Programme d installation compile (Inno Setup)
+installer/Output/
